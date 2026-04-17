@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Sistema de Reserva de Citas</title>
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css">
+</head>
+<body>
+
+  <h2>Reserva de Citas - Clinica Medica</h2>
+
+  <label>Nombre del cliente:</label><br>
+  <input type="text" id="nombre"><br><br>
+
+  <label>Fecha de cita:</label><br>
+  <input type="text" id="fecha"><br><br>
+
+  <label>Hora:</label><br>
+  <select id="hora">
+    <option value="">-- Selecciona una hora --</option>
+  </select><br><br>
+
+  <label>Tipo de servicio:</label><br>
+  <select id="servicio">
+    <option value="">-- Selecciona un servicio --</option>
+    <option>Consulta general</option>
+    <option>Odontologia</option>
+    <option>Cardiologia</option>
+    <option>Pediatria</option>
+  </select><br><br>
+
+  <p>Horarios disponibles:</p>
+  <div id="horarios-disponibles"></div>
+  <br>
+
+  <button onclick="guardarCita()">Reservar cita</button>
+
+  <hr>
+
+  <h3>Citas registradas</h3>
+  <div id="lista-citas"></div>
+
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+
+  <script>
+    AOS.init();
+
+    flatpickr("#fecha", {
+      minDate: "today",
+      dateFormat: "Y-m-d"
+    });
+
+    var horas = ["08:00", "09:00", "10:00", "11:00", "12:00", "14:00", "15:00", "16:00"];
+
+    horas.forEach(function(h) {
+      $("#hora").append('<option value="' + h + '">' + h + '</option>');
+    });
+
+    horas.forEach(function(h) {
+      var btn = $('<button style="margin: 4px;">' + h + '</button>');
+      btn.on("click", function() {
+        $("#hora").val(h);
+      });
+      $("#horarios-disponibles").append(btn);
+    });
+
+    var citas = [];
+
+    function guardarCita() {
+      var nombre = $("#nombre").val().trim();
+      var fecha = $("#fecha").val();
+      var hora = $("#hora").val();
+      var servicio = $("#servicio").val();
+
+      if (!nombre || !fecha || !hora || !servicio) {
+        Swal.fire("Aviso", "Por favor completa todos los campos.", "warning");
+        return;
+      }
+
+      citas.push({ nombre: nombre, fecha: fecha, hora: hora, servicio: servicio });
+
+      mostrarCitas();
+
+      Swal.fire("Listo", "Cita reservada correctamente.", "success");
+
+      $("#nombre").val("");
+      $("#fecha").val("");
+      $("#hora").val("");
+      $("#servicio").val("");
+    }
+
+    function mostrarCitas() {
+      $("#lista-citas").empty();
+
+      citas.forEach(function(c, i) {
+        var div = $('<div data-aos="fade-up" style="border: 1px solid black; margin: 6px 0; padding: 8px;"></div>');
+        div.html(
+          "Nombre: " + c.nombre + "<br>" +
+          "Fecha: " + c.fecha + "<br>" +
+          "Hora: " + c.hora + "<br>" +
+          "Servicio: " + c.servicio + "<br>"
+        );
+
+        var btnEliminar = $('<button>Eliminar</button>');
+        btnEliminar.on("click", function() {
+          Swal.fire({
+            title: "Eliminar cita?",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonText: "Si, eliminar",
+            cancelButtonText: "Cancelar"
+          }).then(function(resultado) {
+            if (resultado.isConfirmed) {
+              citas.splice(i, 1);
+              mostrarCitas();
+              Swal.fire("Eliminada", "La cita fue eliminada.", "success");
+            }
+          });
+        });
+
+        div.append(btnEliminar);
+        $("#lista-citas").append(div);
+      });
+
+      AOS.refresh();
+    }
+  </script>
+
+</body>
+</html>
